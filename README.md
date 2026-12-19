@@ -57,6 +57,15 @@ For a live check, start two independent visible threads in the same project on d
 
 The direct SDK send pattern was inspired by [BB Agent Toolbox](https://github.com/rawizhere/bb-plugin-bb-agent-toolbox/blob/v0.2.0/src/tools/threads.ts#L133-L160). Thread Relay runs independently of that plugin.
 
+## Versioning
+
+Thread Relay follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). The public API covers the `relay_send` arguments, routing rules and delivery outcomes described above.
+
+- During initial development (`0.x.y`), increment the patch for compatible fixes and the minor for features or breaking changes. Call out breaking changes in the release notes.
+- From `1.0.0` onward, increment the patch for compatible fixes, the minor for compatible additions or deprecations, and the major for breaking changes.
+
+Git tags use the package version prefixed with `v`, for example `v0.1.0`. Released tags are immutable.
+
 ## License
 
 [MIT](LICENSE)

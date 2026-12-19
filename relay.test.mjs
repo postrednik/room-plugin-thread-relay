@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import manifest from "./package.json" with { type: "json" };
+import lock from "./package-lock.json" with { type: "json" };
 import plugin from "./server.ts";
+
+test("the manifest and lockfile share one SemVer version", () => {
+  const number = "(?:0|[1-9][0-9]*)";
+  const prerelease = `(?:${number}|[0-9]*[A-Za-z-][A-Za-z0-9-]*)`;
+  const build = "[A-Za-z0-9-]+";
+  const semver = new RegExp(
+    `^${number}[.]${number}[.]${number}` +
+    `(?:-${prerelease}(?:[.]${prerelease})*)?` +
+    `(?:[+]${build}(?:[.]${build})*)?$`
+  );
+  assert.match(manifest.version, semver);
+  assert.equal(lock.version, manifest.version);
+  assert.equal(lock.packages[""].version, manifest.version);
+});
 
 const desk = {
   id: "thr_desk", title: "Desk", projectId: "project", environmentHostId: "host_desk",
