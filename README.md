@@ -24,7 +24,13 @@ Cloudroom adds the sender's thread ID to the incoming message. To answer, put th
 
 ## Install
 
-Use Cloudroom v210 or a compatible later version. Install once from the checkout on the Cloudroom server.
+Use Cloudroom v210 or a compatible later version. Search for **Thread Relay** on the Plugins page or install it from the catalog on the Cloudroom server.
+
+```sh
+room-cli plugin install thread-relay
+```
+
+For development, install from a local checkout instead.
 
 ```sh
 room-cli plugin build .
