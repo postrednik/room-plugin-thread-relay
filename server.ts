@@ -11,7 +11,8 @@ function error(text: string) {
 function eligible(thread: Thread, projectId: string) {
   return thread.projectId === projectId && thread.visibility === "visible"
     && thread.archivedAt === null && thread.deletedAt === null
-    && thread.executionTarget !== "cloud" && !!thread.environmentHostId
+    && (!("executionTarget" in thread) || thread.executionTarget !== "cloud")
+    && !!thread.environmentHostId
     && thread.originPluginId === null;
 }
 
@@ -31,6 +32,10 @@ function takeSlot(pairs: Map<string, number[]>, from: string, to: string) {
 }
 
 export default function plugin(room: RoomPluginApi) {
+  registerRelay(room, "cursor");
+}
+
+export function registerRelay(room: RoomPluginApi, paging: "cursor" | "offset") {
   const pairs = new Map<string, number[]>();
   room.agents.registerTool({
     name: "relay_send",
@@ -73,13 +78,17 @@ export default function plugin(room: RoomPluginApi) {
           hostId = hosts[0].id;
         }
 
-        // Stable pagination matters: a duplicate title can be on a later page.
+        // Cloudroom supports ID cursors. BB pages by offset, so reject overlapping pages.
         let beforeId: string | undefined;
+        const seen = paging === "offset" ? new Set<string>() : undefined;
         for (;;) {
           const page = await room.sdk.threads.list({
-            projectId, archived: false, includeHidden: false, sort: "id", beforeId, limit: pageSize, signal,
+            projectId, archived: false, includeHidden: false, limit: pageSize, signal,
+            ...(seen ? { offset: seen.size } : { sort: "id" as const, beforeId }),
           });
           for (const thread of page) {
+            if (seen?.has(thread.id)) return error("Thread list changed during lookup. Nothing sent.");
+            seen?.add(thread.id);
             if (!eligible(thread, projectId)) continue;
             if (thread.id === threadId) sender = thread;
             if (hostId && thread.environmentHostId !== hostId) continue;

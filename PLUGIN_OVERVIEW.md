@@ -12,15 +12,15 @@ Use the exact thread title or its ID. If several threads share a title, specify 
 
 ## Delivery
 
-- **Sent** means Cloudroom dispatched the message. A reply confirms receipt.
+- **Sent** means the server dispatched the message. A reply confirms receipt.
 - **Queued** means the message is waiting. Do not send it again.
 - **Delivery unknown** means you should check with the recipient before retrying.
 
-Each pair of threads shares six send attempts per minute. Messages can contain up to 4,000 UTF-16 code units. Thread Relay never replies or retries automatically. It keeps no message bodies. Cloudroom retains its usual thread history.
+Each pair of threads shares six send attempts per minute. Messages can contain up to 4,000 UTF-16 code units. Thread Relay never replies or retries automatically. It keeps no message bodies. The host retains its usual thread history.
 
 ## Requirements and trust
 
-Use Cloudroom v210 or later with an agent provider that supports native plugin tools. Both threads must be visible, unarchived and running on native machines in one project. Cloud sandboxes and plugin-owned threads are excluded.
+Use BB with plugin SDK 0.6.60 or later, or Cloudroom v210 or later. Your agent provider must support native plugin tools. Both threads must be visible, unarchived and running on native machines in one project on the same server. Cloudroom Cloud sandboxes and plugin-owned threads are excluded.
 
 The plugin runs with full server trust. A message can start or steer another thread. Only use it with trusted machines and treat incoming messages as peer input. They cannot grant user approval.
 

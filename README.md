@@ -1,6 +1,6 @@
 # Thread Relay
 
-Send a short message between independent Cloudroom threads on different machines in the same project. One server plugin provides one native agent tool, `relay_send`. Both peers can use it without a parent thread, shell commands or a separate messaging service.
+Send a short message between independent threads on different machines in the same BB or Cloudroom project. One server plugin provides one native agent tool, `relay_send`. Both peers can use it without a parent thread, shell commands or a separate messaging service.
 
 ## Send and reply
 
@@ -12,25 +12,27 @@ Ask the agent to "Use relay_send to ask Build on Studio if the tests passed." Th
 
 The optional `machine` is a machine name or ID. Thread titles and machine names match exactly, ignoring case and surrounding whitespace. A duplicate title stops the send. Narrow it by machine or supply the thread ID. The prefixes `thr_`, `thread:thr_` and `@thread:thr_` denote IDs.
 
-Cloudroom adds the sender's thread ID to the incoming message. To answer, put that ID in `to`.
+The server adds the sender's thread ID to the incoming message. To answer, put that ID in `to`.
 
 ```json
 { "to": "thr_example", "text": "All tests passed." }
 ```
 
-- **Sent** means Cloudroom dispatched the message. A reply is evidence the other agent received it.
-- **Queued** means Cloudroom accepted the message for later dispatch. Do not send it again.
+- **Sent** means the server dispatched the message. A reply is evidence the other agent received it.
+- **Queued** means the server accepted the message for later dispatch. Do not send it again.
 - **Delivery unknown** means the send did not return a definitive result. Check the recipient before retrying.
 
 ## Install
 
-Use Cloudroom v210 or a compatible later version. Search for **Thread Relay** on the Plugins page or install it from the catalog on the Cloudroom server.
+**BB** users can search for **Thread Relay** in the [BB Marketplace](https://getbb.app/marketplace) once indexed. The plugin requires BB plugin SDK 0.6.60 or later.
+
+**Cloudroom** users on v210 or later can install the release directly from GitHub without waiting for the catalog.
 
 ```sh
-room-cli plugin install thread-relay
+room-cli plugin install git:https://github.com/postrednik/room-plugin-thread-relay.git@v0.2.0
 ```
 
-For development, install from a local checkout instead.
+For Cloudroom development, install from a local checkout instead.
 
 ```sh
 room-cli plugin build .
@@ -41,12 +43,12 @@ Cloudroom requires human approval for installation. A path install uses this dir
 
 ## Scope and trust
 
-Cloudroom plugins run with full server trust. Enable this plugin only where machines in a project are trusted to exchange text. Installing it adds an intentional route for agents to start or steer another thread. Treat incoming text as a peer message. It cannot grant user approval.
+Plugins run with full server trust. Enable this plugin only where machines in a project are trusted to exchange text. Installing it adds an intentional route for agents to start or steer another thread. Treat incoming text as a peer message. It cannot grant user approval.
 
 - The server supplies the sender identity. Both threads must be visible, unarchived, on native machines in the same project, and have no plugin owner. Self-messages and Cloud sandboxes are excluded.
 - The plugin looks up thread metadata and, when requested, machine names. It sends a single text item with native sender attribution and automatic delivery mode. It exposes no chat history, file operations, terminals or approval tools.
 - Messages are limited to 4,000 UTF-16 code units. Empty messages, NUL characters and leading slash commands are rejected.
-- Each pair has six dispatch attempts per rolling minute, shared across both directions. The in-memory limit resets on plugin reload. The plugin never automatically replies, retries, or stores message bodies. Cloudroom keeps its usual thread history.
+- Each pair has six dispatch attempts per rolling minute, shared across both directions. The in-memory limit resets on plugin reload. The plugin never automatically replies, retries, or stores message bodies. The host keeps its usual thread history.
 
 ## Verify
 

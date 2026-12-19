@@ -1,15 +1,26 @@
 {
-  "name": "room-plugin-thread-relay",
-  "version": "0.1.1",
+  "name": "bb-plugin-thread-relay",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Direct agent messages across machines in one Cloudroom project.",
-  "keywords": ["threads", "agents", "messaging", "cross-machine", "relay_send"],
-  "files": ["server.ts", "PLUGIN_OVERVIEW.md", "dist"],
+  "description": "Direct agent messages across machines in a BB or Cloudroom project.",
+  "keywords": ["threads", "agents", "messaging", "cross-machine", "relay-send"],
+  "files": ["server.ts", "bb.ts", "PLUGIN_OVERVIEW.md", "dist"],
   "engines": {
+    "bbPluginSdk": ">=0.6.60",
     "room": ">=210.0",
     "roomPluginSdk": ">=0.6.60"
+  },
+  "bb": {
+    "name": "Thread Relay",
+    "description": "Let agents send messages and replies between threads on different machines in the same project.",
+    "branding": { "icon": "Send" },
+    "server": "./bb.ts",
+    "skills": []
+  },
+  "bbMarketplace": {
+    "category": "thread-management"
   },
   "room": {
     "name": "Thread Relay",
@@ -22,7 +33,7 @@
     "category": "thread-management"
   },
   "scripts": {
-    "check": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler server.ts",
+    "check": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions server.ts bb.ts",
     "test": "node --experimental-strip-types --test relay.test.mjs",
     "build": "room-cli plugin build ."
   },

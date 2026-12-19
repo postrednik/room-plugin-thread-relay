@@ -3,6 +3,7 @@ import test from "node:test";
 import manifest from "./package.json" with { type: "json" };
 import lock from "./package-lock.json" with { type: "json" };
 import plugin from "./server.ts";
+import bbPlugin from "./bb.ts";
 
 test("the manifest and lockfile share one SemVer version", () => {
   const number = "(?:0|[1-9][0-9]*)";
@@ -16,6 +17,18 @@ test("the manifest and lockfile share one SemVer version", () => {
   assert.match(manifest.version, semver);
   assert.equal(lock.version, manifest.version);
   assert.equal(lock.packages[""].version, manifest.version);
+  assert.equal(lock.name, manifest.name);
+  assert.equal(lock.packages[""].name, manifest.name);
+  assert.deepEqual(lock.packages[""].engines, manifest.engines);
+});
+
+test("the BB and Cloudroom listings share an ID and use their own entry points", () => {
+  assert.equal(manifest.name, "bb-plugin-thread-relay");
+  assert.equal(manifest.bb.server, "./bb.ts");
+  assert.equal(manifest.room.server, "./server.ts");
+  assert.deepEqual(manifest.bb, { ...manifest.room, server: "./bb.ts" });
+  assert.equal(manifest.bbMarketplace.category, "thread-management");
+  assert.deepEqual(manifest.bbMarketplace, manifest.roomMarketplace);
 });
 
 const desk = {
@@ -24,10 +37,10 @@ const desk = {
 };
 const remote = { ...desk, id: "thr_remote", title: "Build", environmentHostId: "host_remote" };
 
-function setup(rows = [desk, remote], dispatch = () => ({ delivery: "sent" })) {
+function setup(rows = [desk, remote], dispatch = () => ({ delivery: "sent" }), entry = plugin) {
   const calls = [];
   let tool;
-  plugin({
+  entry({
     agents: {
       registerTool(def) {
         assert.equal(tool, undefined);
@@ -38,10 +51,17 @@ function setup(rows = [desk, remote], dispatch = () => ({ delivery: "sent" })) {
     sdk: {
       hosts: { list: async () => [{ id: "host_desk", name: "Desk" }, { id: "host_remote", name: "Studio" }] },
       threads: {
-        async list({ projectId, archived, includeHidden, sort, beforeId, limit }) {
+        async list({ projectId, archived, includeHidden, sort, beforeId, offset, limit }) {
           assert.equal(projectId, "project");
           assert.equal(archived, false);
           assert.equal(includeHidden, false);
+          if (entry === bbPlugin) {
+            assert.equal(sort, undefined);
+            assert.equal(beforeId, undefined);
+            assert.ok(Number.isInteger(offset));
+            return rows.slice(offset, offset + limit);
+          }
+          assert.equal(offset, undefined);
           assert.equal(sort, "id");
           const start = beforeId ? rows.findIndex(row => row.id === beforeId) + 1 : 0;
           return rows.slice(start, start + limit);
@@ -80,6 +100,25 @@ test("a later duplicate blocks delivery until the machine or ID is specified", a
   await send({ ...ping, machine: "Desk" });
   await send({ ...ping, to: "thread:thr_remote" });
   assert.deepEqual(calls.map(call => call.threadId), [other.id, remote.id]);
+});
+
+test("BB checks later pages for duplicate titles and resolves replies by ID", async () => {
+  const other = { ...desk, id: "thr_other", title: "Build" };
+  const padding = Array.from({ length: 99 }, (_, i) => ({ ...desk, id: "thr_" + i }));
+  const { calls, send } = setup([remote, ...padding, other, desk], undefined, bbPlugin);
+  assert.match((await send(ping)).content[0].text, /Ambiguous/);
+  assert.match(await send({ ...ping, machine: "Studio" }), /^Sent/);
+  assert.match(await send({ to: desk.id, text: "Pong" }, remote), /^Sent/);
+  assert.deepEqual(calls.map(call => [call.senderThreadId, call.threadId]), [
+    [desk.id, remote.id], [remote.id, desk.id],
+  ]);
+});
+
+test("BB sends nothing when a changing list repeats a row across pages", async () => {
+  const padding = Array.from({ length: 98 }, (_, i) => ({ ...desk, id: "thr_" + i }));
+  const { calls, send } = setup([desk, remote, ...padding, padding[97]], undefined, bbPlugin);
+  assert.match((await send(ping)).content[0].text, /changed/);
+  assert.equal(calls.length, 0);
 });
 
 test("both endpoints must be visible native project threads", async () => {
