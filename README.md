@@ -1,0 +1,62 @@
+# Thread Relay
+
+Send a short message between independent Cloudroom threads on different machines in the same project. One server plugin provides one native agent tool, `relay_send`. Both peers can use it without a parent thread, shell commands or a separate messaging service.
+
+## Send and reply
+
+Ask the agent to "Use relay_send to ask Build on Studio if the tests passed." The tool accepts these arguments.
+
+```json
+{ "to": "Build", "machine": "Studio", "text": "Did the tests pass?" }
+```
+
+The optional `machine` is a machine name or ID. Thread titles and machine names match exactly, ignoring case and surrounding whitespace. A duplicate title stops the send. Narrow it by machine or supply the thread ID. The prefixes `thr_`, `thread:thr_` and `@thread:thr_` denote IDs.
+
+Cloudroom adds the sender's thread ID to the incoming message. To answer, put that ID in `to`.
+
+```json
+{ "to": "thr_example", "text": "All tests passed." }
+```
+
+- **Sent** means Cloudroom dispatched the message. A reply is evidence the other agent received it.
+- **Queued** means Cloudroom accepted the message for later dispatch. Do not send it again.
+- **Delivery unknown** means the send did not return a definitive result. Check the recipient before retrying.
+
+## Install
+
+Use Cloudroom v210 or a compatible later version. Install once from the checkout on the Cloudroom server.
+
+```sh
+room-cli plugin build .
+room-cli plugin install .
+```
+
+Cloudroom requires human approval for installation. A path install uses this directory in place. Keep it available. New agent sessions pick up the tool. A provider session that was already running may need to be restarted before it offers the tool. The provider must support native plugin tools.
+
+## Scope and trust
+
+Cloudroom plugins run with full server trust. Enable this plugin only where machines in a project are trusted to exchange text. Installing it adds an intentional route for agents to start or steer another thread. Treat incoming text as a peer message. It cannot grant user approval.
+
+- The server supplies the sender identity. Both threads must be visible, unarchived, on native machines in the same project, and have no plugin owner. Self-messages and Cloud sandboxes are excluded.
+- The plugin looks up thread metadata and, when requested, machine names. It sends a single text item with native sender attribution and automatic delivery mode. It exposes no chat history, file operations, terminals or approval tools.
+- Messages are limited to 4,000 UTF-16 code units. Empty messages, NUL characters and leading slash commands are rejected.
+- Each pair has six dispatch attempts per rolling minute, shared across both directions. The in-memory limit resets on plugin reload. The plugin never automatically replies, retries, or stores message bodies. Cloudroom keeps its usual thread history.
+
+## Verify
+
+With Node.js 22.22 or later and the Cloudroom CLI, run the following commands. The SDK and TypeScript are development dependencies only.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm test
+npm run build
+```
+
+For a live check, start two independent visible threads in the same project on different machines. Ask one to send a unique ping by title and machine. Ask the other to reply once by the ID in the incoming header. Check both transcripts for the same challenge, the expected sender IDs and a completed response. An empty queue alone is insufficient.
+
+The direct SDK send pattern was inspired by [BB Agent Toolbox](https://github.com/rawizhere/bb-plugin-bb-agent-toolbox/blob/v0.2.0/src/tools/threads.ts#L133-L160). Thread Relay runs independently of that plugin.
+
+## License
+
+[MIT](LICENSE)

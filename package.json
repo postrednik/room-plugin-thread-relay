@@ -1,0 +1,28 @@
+{
+  "name": "room-plugin-thread-relay",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Direct agent messages across machines in one Cloudroom project.",
+  "engines": {
+    "room": ">=210.0",
+    "roomPluginSdk": ">=0.6.60"
+  },
+  "room": {
+    "name": "Thread Relay",
+    "description": "Send text to a thread by title or ID across machines in the same project.",
+    "branding": { "icon": "Send" },
+    "server": "./server.ts",
+    "skills": []
+  },
+  "scripts": {
+    "check": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler server.ts",
+    "test": "node --experimental-strip-types --test relay.test.mjs",
+    "build": "room-cli plugin build ."
+  },
+  "devDependencies": {
+    "@cloudroom-dev/plugin-sdk": "0.6.60",
+    "typescript": "5.9.3"
+  }
+}
