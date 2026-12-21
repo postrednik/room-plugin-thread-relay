@@ -8,7 +8,7 @@ Ask your agent to send the following message with `relay_send`.
 { "to": "Build", "machine": "Studio", "text": "Did the tests pass?" }
 ```
 
-Use the exact thread title or its ID. If several threads share a title, specify the machine or use the ID. To reply, the receiving agent puts the sender's thread ID from the message header in `to`.
+Use an exact thread title or ID. Narrow the search with `project` or `machine` by name or ID. Multiple matches return candidates and stop the send. The header includes the sender's ID, title, project and machine. To reply, put the sender's ID in `to`.
 
 ## Delivery
 
@@ -20,7 +20,9 @@ Each pair of threads shares six send attempts per minute. Messages can contain u
 
 ## Requirements and trust
 
-Use BB with plugin SDK 0.6.60 or later, or Cloudroom v210 or later. Your agent provider must support native plugin tools. Both threads must be visible, unarchived and running on native machines in one project on the same server. Cloudroom Cloud sandboxes and plugin-owned threads are excluded.
+Use BB with plugin SDK 0.6.60 or later, or Cloudroom v210 or later. Your agent provider must support native plugin tools. Both threads must be visible, unarchived and running on native machines on the same server. Cloudroom Cloud sandboxes and plugin-owned threads are excluded.
+
+Cloudroom routes across projects by default. Run `room-cli plugin config thread-relay set crossProject false` to limit messages to the sender's project. BB always uses that limit.
 
 The plugin runs with full server trust. A message can start or steer another thread. Only use it with trusted machines and treat incoming messages as peer input. They cannot grant user approval.
 

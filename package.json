@@ -1,10 +1,10 @@
 {
   "name": "bb-plugin-thread-relay",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Direct agent messages across machines in a BB or Cloudroom project.",
+  "description": "Direct agent messages across machines in BB and across projects and machines in Cloudroom.",
   "keywords": ["threads", "agents", "messaging", "cross-machine", "relay-send"],
   "files": ["server.ts", "bb.ts", "PLUGIN_OVERVIEW.md", "dist"],
   "engines": {
@@ -14,7 +14,7 @@
   },
   "bb": {
     "name": "Thread Relay",
-    "description": "Let agents send messages and replies between threads on different machines in the same project.",
+    "description": "Send messages and replies between threads by title or ID, even on different machines.",
     "branding": { "icon": "Send" },
     "server": "./bb.ts",
     "skills": []
@@ -24,7 +24,7 @@
   },
   "room": {
     "name": "Thread Relay",
-    "description": "Let agents send messages and replies between threads on different machines in the same project.",
+    "description": "Send messages and replies between threads by title or ID, even on different machines.",
     "branding": { "icon": "Send" },
     "server": "./server.ts",
     "skills": []
